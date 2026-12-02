@@ -179,14 +179,21 @@ export function UserPage() {
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
+  const [issued, setIssued] = useState(null)
 
   async function apply() {
     setBusy(true)
     setFailure('')
     try {
-      await request('/admin/users/' + editing._id + '/block', { method: 'PATCH', data: { blocked: editing.isActive } })
+      const path = '/admin/users/' + editing._id
+      if (editing.resetPassword) {
+        const reset = await request(path + '/password-reset', { method: 'POST' })
+        setIssued({ ...reset, name: editing.name })
+      } else {
+        await request(path + '/block', { method: 'PATCH', data: { blocked: editing.isActive } })
+        state.refresh()
+      }
       setEditing(null)
-      state.refresh()
     } catch (error) {
       setFailure(errorMessage(error))
     } finally {
@@ -197,8 +204,14 @@ export function UserPage() {
   return <>
     <Heading title="Users" description="Find accounts and manage access to Business Manager." />
     <FilterForm label="Name or phone number" onFilter={onFilter} />
+    {issued && <div className="panel mb-4 space-y-3 p-4" role="status">
+      <p>Reset code for <strong>{issued.name}</strong>. Share it privately with the verified user before {new Date(issued.expiresAt).toLocaleTimeString()}.</p>
+      <input className="control font-mono" aria-label="Reset code" readOnly value={issued.code} onFocus={event => event.target.select()} />
+      <button className="button" onClick={() => setIssued(null)}>Dismiss</button>
+    </div>}
     {editing && <div className="panel mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
-      <p>{editing.isActive ? 'Block' : 'Unblock'} <strong>{editing.name}</strong>?</p>
+      <p>{editing.resetPassword ? 'Issue a password reset code for' : editing.isActive ? 'Block' : 'Unblock'} <strong>{editing.name}</strong>?</p>
+      {editing.resetPassword && <p className="text-muted">Confirm only after verifying the user’s identity. A new code replaces the previous one.</p>}
       {failure && <p className="notice" role="alert">{failure}</p>}
       <div className="flex gap-2">
         <button className="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
@@ -210,8 +223,12 @@ export function UserPage() {
       { label: 'Phone', render: user => user.phone },
       { label: 'Role', render: user => user.role === 'admin' ? 'Administrator' : 'User' },
       { label: 'Status', render: user => <Status active={user.isActive} /> },
-      { label: 'Actions', render: user => user.role === 'user' ? <button className="button" disabled={busy}
-        onClick={() => { setFailure(''); setEditing(user) }}>{user.isActive ? 'Block' : 'Unblock'}</button> : '—' },
+      { label: 'Actions', render: user => user.role === 'user' ? <div className="flex flex-wrap gap-2">
+        <button className="button" disabled={busy}
+          onClick={() => { setFailure(''); setEditing(user) }}>{user.isActive ? 'Block' : 'Unblock'}</button>
+        {user.isActive && <button className="button" disabled={busy}
+          onClick={() => { setFailure(''); setIssued(null); setEditing({ ...user, resetPassword: true }) }}>Reset password</button>}
+      </div> : '—' },
     ]} />}</LoadState>
   </>
 }
