@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
-import { BarChart3, Building2, Eye, EyeOff, LayoutDashboard, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Phone, ReceiptText, Users, Wallet } from 'lucide-react'
+import { BarChart3, BriefcaseBusiness, Building2, Eye, EyeOff, LayoutDashboard, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Phone, ReceiptText, Users, Wallet } from 'lucide-react'
 import { BusinessPage, DashboardPage, ReportPage, TransactionPage, UserPage } from './AdminPages.jsx'
 import { api, errorMessage, tokenKey } from './api.js'
+import { WorkDetailsPage, WorksPage } from './WorksPage.jsx'
 
 const links = [
   ['/', 'Dashboard', LayoutDashboard],
@@ -10,6 +11,7 @@ const links = [
   ['/businesses', 'Businesses', Building2],
   ['/transactions', 'Transactions', ReceiptText],
   ['/reports', 'Reports', BarChart3],
+  ['/works', 'Works', BriefcaseBusiness],
 ]
 
 function Brand({ compact = false }) {
@@ -159,6 +161,8 @@ function AdminApp() {
       <Route path="businesses" element={<BusinessPage />} />
       <Route path="transactions" element={<TransactionPage />} />
       <Route path="reports" element={<ReportPage />} />
+      <Route path="works" element={<WorksPage />} />
+      <Route path="works/:workId" element={<WorkDetailsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Route> : <Route path="*" element={<Navigate to="/login" replace />} />}
   </Routes>

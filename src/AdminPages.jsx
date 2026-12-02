@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Activity, Building2, CircleDollarSign, ReceiptText, Search, TrendingDown, TrendingUp, User, Users } from 'lucide-react'
 import { errorMessage, formatDate, money } from './api.js'
+import { useQuery, useRecords } from './adminData.js'
 
 const Comparison = lazy(() => import('./Comparison.jsx'))
 
@@ -11,24 +12,7 @@ function FinanceChart({ summary }) {
   </Suspense>
 }
 
-function useQuery(path) {
-  const request = useOutletContext()
-  const [state, setState] = useState({})
-  const [revision, setRevision] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    request(path, { signal: controller.signal }).then(data => {
-      if (!controller.signal.aborted) setState({ path, revision, data })
-    }).catch(error => {
-      if (!controller.signal.aborted) setState({ path, revision, error: errorMessage(error) })
-    })
-    return () => controller.abort()
-  }, [path, request, revision])
-  const current = state.path === path && state.revision === revision
-  return { ...(current ? state : { loading: true }), refresh: () => setRevision(value => value + 1) }
-}
-
-function Heading({ title, description, children }) {
+export function Heading({ title, description, children }) {
   return <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 className="text-3xl font-extrabold tracking-tight text-text">{title}</h1>
@@ -38,7 +22,7 @@ function Heading({ title, description, children }) {
   </header>
 }
 
-function LoadState({ state, children }) {
+export function LoadState({ state, children }) {
   if (state.loading) return <div className="panel space-y-3 p-6" role="status"><span className="sr-only">Loading</span><div className="h-3 w-40 rounded-full bg-elevated motion-safe:animate-pulse" /><div className="h-9 max-w-md rounded-lg bg-elevated motion-safe:animate-pulse" /></div>
   if (state.error) return <div className="panel flex flex-wrap items-center justify-between gap-3 p-5">
     <p className="notice" role="alert">{state.error}</p>
@@ -47,7 +31,7 @@ function LoadState({ state, children }) {
   return children(state.data)
 }
 
-function Metric({ label, value, icon: Icon, tone = 'text-text', highlight = false }) {
+export function Metric({ label, value, icon: Icon, tone = 'text-text', highlight = false }) {
   return <div className={"panel p-5 " + (highlight ? "metric-highlight" : "")}>
     <div className="flex items-center justify-between gap-2">
       <p className="text-sm font-semibold text-muted">{label}</p>
@@ -111,15 +95,7 @@ export function ReportPage() {
   </>
 }
 
-function asQuery(filters, page) {
-  const query = new URLSearchParams({ page: String(page), limit: '20' })
-  for (const [key, value] of Object.entries(filters)) {
-    if (value.trim()) query.set(key, value.trim())
-  }
-  return '?' + query.toString()
-}
-
-function FilterForm({ onFilter, label, children }) {
+export function FilterForm({ onFilter, label, children }) {
   return <form className="panel mb-4 flex flex-wrap items-end gap-3 p-4" onSubmit={event => {
     event.preventDefault()
     onFilter(Object.fromEntries(new FormData(event.currentTarget)))
@@ -133,7 +109,7 @@ function FilterForm({ onFilter, label, children }) {
   </form>
 }
 
-function Records({ data, columns, onPage, empty }) {
+export function Records({ data, columns, onPage, empty }) {
   return <section className="panel overflow-hidden">
     {!data.items.length ? <p className="p-6 text-muted">{empty}</p> :
       <div className="overflow-x-auto">
@@ -154,16 +130,6 @@ function Records({ data, columns, onPage, empty }) {
       </div>
     </div>
   </section>
-}
-
-function useRecords(path) {
-  const [selection, setSelection] = useState({ page: 1, filters: {} })
-  const state = useQuery(path + asQuery(selection.filters, selection.page))
-  return {
-    state,
-    onFilter: filters => setSelection({ page: 1, filters }),
-    onPage: page => setSelection(current => ({ ...current, page })),
-  }
 }
 
 function Status({ active }) {
