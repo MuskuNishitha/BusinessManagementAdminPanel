@@ -7,6 +7,7 @@ export function useQuery(path) {
   const [state, setState] = useState({})
   const [revision, setRevision] = useState(0)
   useEffect(() => {
+    if (!path) return;
     const controller = new AbortController()
     request(path, { signal: controller.signal }).then(data => {
       if (!controller.signal.aborted) setState({ path, revision, data })

@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-r
 import { BarChart3, BriefcaseBusiness, Building2, Eye, EyeOff, LayoutDashboard, LockKeyhole, LogOut, PanelLeftClose, PanelLeftOpen, Phone, ReceiptText, Users, Wallet } from 'lucide-react'
 import { BusinessPage, DashboardPage, ReportPage, TransactionPage, UserPage } from './AdminPages.jsx'
 import { api, errorMessage, tokenKey } from './api.js'
+import { HarvestingBillPage } from './HarvestingBillPage.jsx'
+import { HarvestingReportPage } from './HarvestingReportPage.jsx'
 import { WorkDetailsPage, WorksPage } from './WorksPage.jsx'
 
 const links = [
@@ -161,6 +163,8 @@ function AdminApp() {
       <Route path="businesses" element={<BusinessPage />} />
       <Route path="transactions" element={<TransactionPage />} />
       <Route path="reports" element={<ReportPage />} />
+      <Route path="works/:workId/bill" element={<HarvestingBillPage />} />
+      <Route path="harvesting" element={<HarvestingReportPage />} />
       <Route path="works" element={<WorksPage />} />
       <Route path="works/:workId" element={<WorkDetailsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
